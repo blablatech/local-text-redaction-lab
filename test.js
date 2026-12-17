@@ -20,4 +20,22 @@ const bearer=run('redactText("Authorization: Bearer synthetic-token\\nExample",{
 assert.equal(bearer.hits.Credentials,1);
 assert.ok(!bearer.output.includes('synthetic-token'));
 assert.equal(run('redactText("Authorization: Bearer demo",{assignment:false,custom:""}).output'),'Authorization: Bearer demo');
+const maskAssignment=text=>run('redactText('+JSON.stringify(text)+',{assignment:true,custom:""})');
+for(const input of [
+  String.raw`password="synthetic \"quoted\" tail"; note=public`,
+  String.raw`password='synthetic \'quoted\' tail'; note=public`,
+  String.raw`password="synthetic ending in \\"; note=public`,
+  'password=""; note=public',
+  'password="synthetic, value"; note=public',
+]){
+  const masked=maskAssignment(input);
+  assert.equal(masked.output,'password=[REDACTED_CREDENTIAL]; note=public');
+  assert.equal(masked.hits.Credentials,1);
+}
+const unterminated=maskAssignment('password="synthetic unfinished value\nnote=public');
+assert.equal(unterminated.output,'password=[REDACTED_CREDENTIAL]\nnote=public');
+assert.equal(unterminated.hits.Credentials,1);
+assert.equal(maskAssignment('password=demo; api_key=example, note=public').output,'password=[REDACTED_CREDENTIAL]; api_key=[REDACTED_CREDENTIAL], note=public');
+const escapedJson=maskAssignment(JSON.stringify({password:'synthetic "quoted" tail',note:'public'}));
+assert.deepEqual(JSON.parse(escapedJson.output),{password:'[REDACTED_CREDENTIAL]',note:'public'});
 console.log('All tests passed.');
