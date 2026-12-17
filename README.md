@@ -8,8 +8,15 @@ Open `index.html` locally and choose the categories. Paste a synthetic or author
 ## Limitations
 Regex masking is not full anonymization, data loss prevention or secret scanning. False positives and misses are expected. Sensitive contextual clues and many identifier types remain outside scope. Sequential replacements can interact with a custom term matching a placeholder; review the final output. Real exposed credentials must be revoked or rotated through the issuing service.
 
+## Version 0.2.0
+
+Extended the opt-in credential-assignment patterns to mask quoted JSON string values for recognized keys and plain Authorization: Bearer headers. JSON-string replacements retain the surrounding quotes. This is still limited pattern masking, not complete secret scanning; manually review every output.
+
+
 ## Tests
 Run `node test.js` using Node.js 18 or newer. This checks the underlying logic, not the complete browser interface.
+
+Browser and device-specific checks remain manual.
 
 ## Contributing
 Open an issue with an expected result and a synthetic reproducible example. Contributions should include regression tests; never include private data or credentials.

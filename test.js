@@ -12,4 +12,12 @@ assert.equal(run('redactText("abc abc",{custom:"abc"}).total'),2);
 assert.equal(run('redactText("abc",{custom:""}).output'),'abc');
 assert.throws(()=>run('redactText("a".repeat(500001),{custom:""})'));
 
+const jsonRedaction=run('redactText(JSON.stringify({api_key:"demo with spaces",password:"demo-2",name:"Example"}),{assignment:true,custom:""})');
+assert.equal(jsonRedaction.hits.Credentials,2);
+assert.equal(JSON.parse(jsonRedaction.output).api_key,'[REDACTED_CREDENTIAL]');
+assert.equal(JSON.parse(jsonRedaction.output).name,'Example');
+const bearer=run('redactText("Authorization: Bearer synthetic-token\\nExample",{assignment:true,custom:""})');
+assert.equal(bearer.hits.Credentials,1);
+assert.ok(!bearer.output.includes('synthetic-token'));
+assert.equal(run('redactText("Authorization: Bearer demo",{assignment:false,custom:""}).output'),'Authorization: Bearer demo');
 console.log('All tests passed.');
